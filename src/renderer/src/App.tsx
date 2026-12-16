@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import type { MenuAction } from '@shared/api';
 import { useStore, type Tool } from './store';
 import { openPdfDialog, openOpenedFile, saveDoc, printDoc } from './lib/actions';
+import { imagesToPdfDialog } from './lib/moreActions';
 import { errorMessage } from './lib/pdf';
 import { Toolbar } from './components/Toolbar';
 import { PropertiesBar } from './components/PropertiesBar';
@@ -21,7 +22,8 @@ const TOOL_LABELS: Record<Tool, string> = {
   ellipse: 'Elipse',
   line: 'Línea',
   arrow: 'Flecha',
-  redact: 'Redactar'
+  redact: 'Redactar',
+  edittext: 'Editar texto'
 };
 
 const TOOL_KEYS: Record<string, Tool> = {
@@ -34,7 +36,8 @@ const TOOL_KEYS: Record<string, Tool> = {
   e: 'ellipse',
   l: 'line',
   a: 'arrow',
-  d: 'redact'
+  d: 'redact',
+  x: 'edittext'
 };
 
 function WelcomeScreen(): ReactElement {
@@ -66,6 +69,14 @@ function WelcomeScreen(): ReactElement {
           onClick={() => void openPdfDialog()}
         >
           Abrir PDF
+        </button>
+        <button
+          type="button"
+          className="btn"
+          disabled={loading}
+          onClick={() => void imagesToPdfDialog()}
+        >
+          Crear PDF desde imágenes
         </button>
         <p className="drop-hint">O arrastrá un PDF a esta ventana</p>
         {loading ? <div className="welcome-loading">Cargando…</div> : null}

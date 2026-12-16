@@ -31,7 +31,13 @@ export type IconName =
   | 'redo'
   | 'trash'
   | 'duplicate'
-  | 'close';
+  | 'close'
+  | 'form'
+  | 'ocr'
+  | 'compress'
+  | 'compare'
+  | 'edittext'
+  | 'exportAll';
 
 const PATHS: Record<IconName, string[]> = {
   select: ['M5 3l12 6-5 1.5L10 16z'],
@@ -64,7 +70,13 @@ const PATHS: Record<IconName, string[]> = {
   redo: ['M15 7l5 5-5 5', 'M20 12H9a4 4 0 00-4 4v1'],
   trash: ['M5 7h14', 'M9 7V4h6v3', 'M7 7l1 13h8l1-13', 'M10 11v6', 'M14 11v6'],
   duplicate: ['M8 8h12v12H8z', 'M4 16V4h12'],
-  close: ['M6 6l12 12', 'M18 6L6 18']
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+  form: ['M4 5h16v14H4z', 'M8 9h8', 'M8 12h3', 'M13 12h3', 'M8 15h8'],
+  ocr: ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4', 'M8 9h8', 'M8 12h5', 'M8 15h8'],
+  compress: ['M4 12h6', 'M7 9l-3 3 3 3', 'M20 12h-6', 'M17 9l3 3-3 3', 'M12 4v16'],
+  compare: ['M4 5h7v14H4z', 'M13 5h7v14h-7z', 'M7 9h1', 'M7 12h1', 'M16 9h1', 'M16 12h1'],
+  edittext: ['M5 5h9', 'M9 5v9', 'M6 14h6', 'M14 20l4-4 2 2-4 4-3 1z'],
+  exportAll: ['M4 5h10v10H4z', 'M8 19h12V9h-4', 'M4 15l3-3 3 3']
 };
 
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }): ReactElement {

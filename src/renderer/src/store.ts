@@ -23,10 +23,35 @@ export type Tool =
   | 'ellipse'
   | 'line'
   | 'arrow'
-  | 'redact';
+  | 'redact'
+  | 'edittext';
 
 export type SidebarTab = 'thumbs' | 'outline' | 'search';
-export type ModalKind = 'pages' | 'metadata' | 'signature' | null;
+export type ModalKind =
+  | 'pages'
+  | 'metadata'
+  | 'signature'
+  | 'forms'
+  | 'ocr'
+  | 'compress'
+  | 'compare'
+  | 'edittext'
+  | null;
+
+export interface EditTextRunLike {
+  index: number;
+  text: string;
+  fontSize: number;
+  x: number;
+  baselineY: number;
+  width: number;
+  rect: { x: number; y: number; w: number; h: number };
+}
+
+export interface EditRunTarget {
+  page: number;
+  run: EditTextRunLike;
+}
 
 export interface StyleOptions {
   color: string;
@@ -133,6 +158,7 @@ export interface AppState {
 
   // ui
   modal: ModalKind;
+  editingRun: EditRunTarget | null;
   toast: Toast | null;
   recent: string[];
 
@@ -168,6 +194,7 @@ export interface AppState {
   goToMatch: (index: number) => void;
   nextMatch: (dir: 1 | -1) => void;
   setModal: (modal: ModalKind) => void;
+  setEditingRun: (target: EditRunTarget | null) => void;
   showToast: (message: string, kind?: 'info' | 'error') => void;
   setDirty: (dirty: boolean) => void;
 }
@@ -208,6 +235,7 @@ export const useStore = create<AppState>((set, get) => ({
   searching: false,
 
   modal: null,
+  editingRun: null,
   toast: null,
   recent: readRecent(),
 
@@ -245,9 +273,11 @@ export const useStore = create<AppState>((set, get) => ({
         sidebar: get().sidebar ?? 'thumbs'
       });
       window.pdfkc.setTitle(file.name);
-      const recent = [file.path, ...get().recent.filter((p) => p !== file.path)].slice(0, MAX_RECENT);
-      writeRecent(recent);
-      set({ recent });
+      if (file.path) {
+        const recent = [file.path, ...get().recent.filter((p) => p !== file.path)].slice(0, MAX_RECENT);
+        writeRecent(recent);
+        set({ recent });
+      }
       if (old) void old.destroy().catch(() => undefined);
     } catch (err) {
       if (isPasswordError(err)) {
@@ -528,6 +558,7 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   setModal: (modal) => set({ modal, selectionPopup: null }),
+  setEditingRun: (target) => set({ editingRun: target }),
   showToast: (message, kind = 'info') => {
     const id = ++toastSeq;
     set({ toast: { id, message, kind } });

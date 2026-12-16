@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Icon, type IconName } from './Icon';
 import { useStore, type Tool } from '../store';
 import { openPdfDialog, saveDoc, exportCurrentPagePng, printDoc } from '../lib/actions';
+import { exportAllPagesPng } from '../lib/moreActions';
 import { bytesToBase64, fileExt, uid } from '../lib/bytes';
 import { errorMessage } from '../lib/pdf';
 
@@ -15,7 +16,8 @@ const TOOLS: Array<{ tool: Tool; icon: IconName; label: string; title: string }>
   { tool: 'ellipse', icon: 'ellipse', label: 'Elipse', title: 'Elipse (E)' },
   { tool: 'line', icon: 'line', label: 'Línea', title: 'Línea (L)' },
   { tool: 'arrow', icon: 'arrow', label: 'Flecha', title: 'Flecha (A)' },
-  { tool: 'redact', icon: 'redact', label: 'Redactar', title: 'Redactar (D)' }
+  { tool: 'redact', icon: 'redact', label: 'Redactar', title: 'Redactar (D)' },
+  { tool: 'edittext', icon: 'edittext', label: 'Editar texto', title: 'Editar texto existente (X)' }
 ];
 
 export function Toolbar(): ReactElement {
@@ -255,6 +257,51 @@ export function Toolbar(): ReactElement {
         onClick={() => void exportCurrentPagePng()}
       >
         <Icon name="exportImage" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="Exportar todas las páginas como PNG"
+        disabled={!bytes}
+        onClick={() => void exportAllPagesPng()}
+      >
+        <Icon name="exportAll" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="Formularios"
+        disabled={!bytes}
+        onClick={() => st.setModal('forms')}
+      >
+        <Icon name="form" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="Reconocer texto (OCR)"
+        disabled={!bytes}
+        onClick={() => st.setModal('ocr')}
+      >
+        <Icon name="ocr" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="Comprimir PDF"
+        disabled={!bytes}
+        onClick={() => st.setModal('compress')}
+      >
+        <Icon name="compress" />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        title="Comparar con otro PDF"
+        disabled={!bytes}
+        onClick={() => st.setModal('compare')}
+      >
+        <Icon name="compare" />
       </button>
       <button
         type="button"

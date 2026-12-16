@@ -15,6 +15,7 @@ import {
 import { useStore } from '../store';
 import { baseName, uid } from '../lib/bytes';
 import { errorMessage } from '../lib/pdf';
+import { FormsModal, OcrModal, CompressModal, CompareModal } from './ToolModals';
 
 /* -------------------------------------------------------------------------- */
 /* Shared modal shell                                                          */
@@ -898,6 +899,10 @@ export function Overlays(): ReactElement {
       {modal === 'pages' ? <PagesModal /> : null}
       {modal === 'metadata' ? <MetadataModal /> : null}
       {modal === 'signature' ? <SignatureModal /> : null}
+      {modal === 'forms' ? <FormsModal /> : null}
+      {modal === 'ocr' ? <OcrModal /> : null}
+      {modal === 'compress' ? <CompressModal /> : null}
+      {modal === 'compare' ? <CompareModal /> : null}
     </>
   );
 }
