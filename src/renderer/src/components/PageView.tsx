@@ -3,10 +3,12 @@ import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent }
 import type { PDFDocumentProxy, PDFPageProxy, PageViewport } from 'pdfjs-dist';
 import type { Annot, InkAnnot, NoteAnnot, Rect, ShapeAnnot, TextAnnot } from '@shared/types';
 import { translateAnnot } from '@shared/annot';
+import { listTextRuns } from '@shared/pdf/edittext';
 import { annotBounds } from '@shared/annot';
 import { cssToPage } from '../lib/coords';
 import { pdfjsLib, useStore, type PageMeta } from '../store';
 import { uid } from '../lib/bytes';
+import { errorMessage } from '../lib/pdf';
 import { AnnotationLayer } from './AnnotationLayer';
 
 interface Props {
@@ -348,6 +350,85 @@ export const PageView = memo(function PageView({ pageIndex, meta }: Props) {
       st.addAnnot(annot);
       st.setTool('select');
       st.setEditing(id);
+      return;
+    }
+
+    if (t === 'edittext') {
+      e.preventDefault();
+      const bytes = st.bytes;
+      const pageProxy = page;
+      if (!bytes || !pageProxy) return;
+      void (async () => {
+        try {
+          // pdf.js decodes the document's real text (ToUnicode CMaps etc.), so
+          // use its text items to know what the user clicked; then match the
+          // item to the content-stream text block that has to be rewritten.
+          const content = await pageProxy.getTextContent();
+          type Item = { str?: string; transform?: number[]; width?: number; height?: number };
+          const items = (content.items as unknown as Item[]).filter(
+            (it) => typeof it.str === 'string' && it.str.trim().length > 0 && Array.isArray(it.transform)
+          );
+          const pageH = meta.height;
+          const itemRect = (it: Item): Rect => {
+            const tr = it.transform as number[];
+            const fs = it.height || Math.hypot(tr[2] ?? 0, tr[3] ?? 0) || 10;
+            const w = Math.max(it.width ?? 0, fs * 0.4);
+            return { x: tr[4], y: pageH - (tr[5] + fs * 0.86), w, h: fs * 1.18 };
+          };
+          const padded = (r: Rect, pad: number): Rect => ({ x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 });
+          let hit = items.find((it) => pointInRect(padded(itemRect(it), 1.5), pt));
+          if (!hit) {
+            // nearest item whose vertical band contains the click
+            let bestD = Infinity;
+            for (const it of items) {
+              const r = itemRect(it);
+              if (pt.y < r.y - 6 || pt.y > r.y + r.h + 6) continue;
+              const d = pt.x < r.x ? r.x - pt.x : pt.x > r.x + r.w ? pt.x - (r.x + r.w) : 0;
+              if (d < bestD) { bestD = d; hit = it; }
+            }
+            if (bestD > 40) hit = undefined;
+          }
+          if (!hit) {
+            useStore
+              .getState()
+              .showToast('No se encontró texto en ese punto. Hacé clic sobre una palabra existente.');
+            return;
+          }
+          const tr = hit.transform as number[];
+          const fs = hit.height || Math.hypot(tr[2] ?? 0, tr[3] ?? 0) || 12;
+          const runs = await listTextRuns(bytes, pageIndex);
+          let best = null as (typeof runs)[number] | null;
+          let bestD = Infinity;
+          for (const r of runs) {
+            const d = Math.hypot(r.x - tr[4], r.baselineY - tr[5]);
+            if (d < bestD) { bestD = d; best = r; }
+          }
+          if (!best || bestD > 6) {
+            useStore
+              .getState()
+              .showToast('Este texto está dentro de un objeto del PDF que no se puede editar directamente.');
+            return;
+          }
+          const readable = (hit.str ?? '').replace(/\s+/g, ' ').trim();
+          const cur = useStore.getState();
+          cur.select(null);
+          cur.setEditingRun({
+            page: pageIndex,
+            run: {
+              index: best.index,
+              text: readable || best.text,
+              fontSize: fs,
+              x: best.x,
+              baselineY: best.baselineY,
+              width: best.width,
+              rect: itemRect(hit)
+            }
+          });
+          cur.setModal('edittext');
+        } catch (err) {
+          useStore.getState().showToast('No se pudo leer el texto: ' + errorMessage(err), 'error');
+        }
+      })();
       return;
     }
 

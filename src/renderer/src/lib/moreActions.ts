@@ -1,5 +1,5 @@
 import { useStore } from '../store';
-import { bakeAnnotations } from '@shared/pdf/annotations';
+import { bakeDocument } from './baking';
 import { optimizePdf } from '@shared/pdf/compress';
 import { imagesToPdf } from '@shared/pdf/images';
 import { errorMessage, loadPdfDocument } from './pdf';
@@ -14,7 +14,7 @@ export function formatSize(bytes: number): string {
 async function bakeWorking(): Promise<{ baked: Uint8Array; before: number; hadAnnots: boolean }> {
   const st = useStore.getState();
   if (!st.bytes) throw new Error('No hay documento abierto');
-  const baked = st.annots.length ? await bakeAnnotations(st.bytes, st.annots) : st.bytes;
+  const baked = await bakeDocument(st.bytes, st.annots);
   return { baked, before: baked.byteLength, hadAnnots: st.annots.length > 0 };
 }
 

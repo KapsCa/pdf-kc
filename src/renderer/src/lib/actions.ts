@@ -1,6 +1,6 @@
 import { useStore } from '../store';
 import { errorMessage } from './pdf';
-import { bakeAnnotations } from '@shared/pdf/annotations';
+import { bakeDocument } from './baking';
 import { baseName } from './bytes';
 import { loadPdfDocument } from './pdf';
 
@@ -27,7 +27,7 @@ export async function saveDoc(forceDialog = false): Promise<boolean> {
   const st = useStore.getState();
   if (!st.bytes) return false;
   try {
-    const baked = await bakeAnnotations(st.bytes, st.annots);
+    const baked = await bakeDocument(st.bytes, st.annots);
     let path: string | null = forceDialog ? null : st.path;
     if (!path) {
       const res = await window.pdfkc.saveAs({
@@ -56,7 +56,7 @@ export async function exportCurrentPagePng(): Promise<void> {
   const st = useStore.getState();
   if (!st.bytes || !st.pdf) return;
   try {
-    const baked = await bakeAnnotations(st.bytes, st.annots);
+    const baked = await bakeDocument(st.bytes, st.annots);
     const pdf = await loadPdfDocument(baked);
     try {
       const pageNum = st.currentPage + 1;

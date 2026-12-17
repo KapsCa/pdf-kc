@@ -340,11 +340,10 @@ function HtmlAnnot({ a, vp, meta, zoom, selected, tool, editing }: HtmlProps): R
     if (editing) {
       return (
         <div
-          className="annot-html editing"
+          className="annot-html editing editing-text"
           style={{
             left: box.left,
             top: box.top,
-            width: box.width,
             transform: `rotate(${box.rotation}deg)`
           }}
         >
@@ -445,9 +444,16 @@ function AnnotEditor({ a, fontSize }: { a: TextAnnot | NoteAnnot; fontSize: numb
     }
     if ((cur.kind === 'text' || cur.kind === 'note') && cur.text.trim().length === 0) {
       removeAnnot(a.id);
-    } else {
-      setEditing(null);
+      return;
     }
+    if (cur.kind === 'text' && ref.current) {
+      // Fit the box width to the typed content so the editor and the exported
+      // PDF wrap the text at the same width.
+      const scale = Math.max(0.1, fontSize / Math.max(4, cur.fontSize));
+      const w = Math.max(40, Math.min(2000, ref.current.scrollWidth / scale + 6));
+      updateAnnot(cur.id, { w } as Partial<Annot>);
+    }
+    setEditing(null);
   };
 
   return (

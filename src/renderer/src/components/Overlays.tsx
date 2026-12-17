@@ -16,6 +16,7 @@ import { useStore } from '../store';
 import { baseName, uid } from '../lib/bytes';
 import { errorMessage } from '../lib/pdf';
 import { FormsModal, OcrModal, CompressModal, CompareModal } from './ToolModals';
+import { EditTextModal } from './EditTextModal';
 
 /* -------------------------------------------------------------------------- */
 /* Shared modal shell                                                          */
@@ -903,6 +904,7 @@ export function Overlays(): ReactElement {
       {modal === 'ocr' ? <OcrModal /> : null}
       {modal === 'compress' ? <CompressModal /> : null}
       {modal === 'compare' ? <CompareModal /> : null}
+      {modal === 'edittext' ? <EditTextModal /> : null}
     </>
   );
 }
