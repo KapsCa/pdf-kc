@@ -13,6 +13,8 @@ Desktop PDF editor for Windows and Linux built with Electron, React, pdf.js and 
 - **Forms** — list AcroForm fields (text, checkbox, dropdown, radio, option list), fill them, persist values and optionally flatten into page content.
 - **OCR** — recognize scanned pages locally with Tesseract (Spanish/English; runtime and traineddata bundled, no network) and add an invisible, searchable text layer.
 - **Convert & compress** — create a PDF from images (PNG/JPEG); lossless structural optimization; rasterize-to-JPEG compression with DPI/quality controls.
+- **Redact** — redaction areas permanently remove the text and images under them from the page content (not just a black box) and wipe document metadata on save.
+- **Edit existing text** — click any existing text run with the «Editar texto» tool to rewrite or delete it in place (removes the original run and draws the new text at the same position).
 - **Compare** — pick another PDF and get a per-page text comparison (equal / different / only in one file).
 
 ## Roadmap

@@ -1,6 +1,6 @@
 node_modules/
 out/
 release/
-src/renderer/public/pdfjs/
+src/renderer/public/
 *.log
 .DS_Store
