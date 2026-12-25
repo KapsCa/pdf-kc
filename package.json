@@ -35,7 +35,7 @@
     "electron-vite": "^4.0.0",
     "typescript": "^5.7.3",
     "vite": "^7.0.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.11"
   },
   "build": {
     "appId": "com.pdfkc.app",
