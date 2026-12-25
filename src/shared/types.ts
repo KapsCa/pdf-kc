@@ -36,6 +36,9 @@ export interface TextAnnot extends AnnotBase {
   useBg: boolean;
   bg?: string;
   bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  strike?: boolean;
 }
 
 export interface NoteAnnot extends AnnotBase {

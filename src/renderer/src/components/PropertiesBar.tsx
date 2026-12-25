@@ -84,6 +84,75 @@ function WidthChips({
   );
 }
 
+type TextStyleKey = 'bold' | 'italic' | 'underline' | 'strike';
+
+const TEXT_STYLE_FIELD: Record<TextStyleKey, 'textBold' | 'textItalic' | 'textUnderline' | 'textStrike'> = {
+  bold: 'textBold',
+  italic: 'textItalic',
+  underline: 'textUnderline',
+  strike: 'textStrike'
+};
+
+function TextStyleChips({
+  values,
+  onChange
+}: {
+  values: Record<TextStyleKey, boolean>;
+  onChange: (key: TextStyleKey) => void;
+}): ReactElement {
+  return (
+    <div className="prop-group">
+      <span className="prop-label">Estilo</span>
+      <div className="chips" role="group" aria-label="Estilo de texto">
+        <button
+          type="button"
+          className={`chip${values.bold ? ' active' : ''}`}
+          title="Negrita"
+          aria-label="Negrita"
+          aria-pressed={values.bold}
+          style={{ fontWeight: 700 }}
+          onClick={() => onChange('bold')}
+        >
+          N
+        </button>
+        <button
+          type="button"
+          className={`chip${values.italic ? ' active' : ''}`}
+          title="Cursiva"
+          aria-label="Cursiva"
+          aria-pressed={values.italic}
+          style={{ fontStyle: 'italic' }}
+          onClick={() => onChange('italic')}
+        >
+          I
+        </button>
+        <button
+          type="button"
+          className={`chip${values.underline ? ' active' : ''}`}
+          title="Subrayado"
+          aria-label="Subrayado"
+          aria-pressed={values.underline}
+          style={{ textDecoration: 'underline' }}
+          onClick={() => onChange('underline')}
+        >
+          U
+        </button>
+        <button
+          type="button"
+          className={`chip${values.strike ? ' active' : ''}`}
+          title="Tachado"
+          aria-label="Tachado"
+          aria-pressed={values.strike}
+          style={{ textDecoration: 'line-through' }}
+          onClick={() => onChange('strike')}
+        >
+          S
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function FontSizeSelect({
   label,
   value,
@@ -144,6 +213,15 @@ export function PropertiesBar(): ReactElement {
               label="Tamaño"
               value={selected.fontSize}
               onChange={(size) => patch({ fontSize: Math.min(72, Math.max(8, size)) })}
+            />
+            <TextStyleChips
+              values={{
+                bold: !!selected.bold,
+                italic: !!selected.italic,
+                underline: !!selected.underline,
+                strike: !!selected.strike
+              }}
+              onChange={(key) => patch({ [key]: !selected[key] })}
             />
             <label className="prop-check">
               <input
@@ -231,6 +309,18 @@ export function PropertiesBar(): ReactElement {
             label="Tamaño"
             value={style.fontSize}
             onChange={(size) => updateStyle({ fontSize: Math.min(72, Math.max(8, size)) })}
+          />
+          <TextStyleChips
+            values={{
+              bold: style.textBold,
+              italic: style.textItalic,
+              underline: style.textUnderline,
+              strike: style.textStrike
+            }}
+            onChange={(key) => {
+              const field = TEXT_STYLE_FIELD[key];
+              updateStyle({ [field]: !style[field] } as Partial<StyleOptions>);
+            }}
           />
         </>
       )}

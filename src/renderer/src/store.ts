@@ -46,6 +46,8 @@ export interface EditTextRunLike {
   baselineY: number;
   width: number;
   rect: { x: number; y: number; w: number; h: number };
+  bold?: boolean;
+  italic?: boolean;
 }
 
 export interface EditRunTarget {
@@ -61,6 +63,10 @@ export interface StyleOptions {
   fillEnabled: boolean;
   opacity: number;
   fontSize: number;
+  textBold: boolean;
+  textItalic: boolean;
+  textUnderline: boolean;
+  textStrike: boolean;
   strokeWidth: number;
   inkWidth: number;
 }
@@ -108,12 +114,16 @@ function writeRecent(list: string[]): void {
 
 export const DEFAULT_STYLE: StyleOptions = {
   color: '#e03131',
-  textColor: '#111827',
+  textColor: '#000000',
   highlightColor: '#ffe066',
   fill: '#ffd43b',
   fillEnabled: false,
   opacity: 0.5,
   fontSize: 14,
+  textBold: false,
+  textItalic: false,
+  textUnderline: false,
+  textStrike: false,
   strokeWidth: 2,
   inkWidth: 2
 };

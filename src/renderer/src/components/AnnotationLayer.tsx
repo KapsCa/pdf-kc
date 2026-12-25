@@ -363,7 +363,12 @@ function HtmlAnnot({ a, vp, meta, zoom, selected, tool, editing }: HtmlProps): R
           lineHeight: LINE_HEIGHT,
           color: a.color,
           background: a.useBg ? a.bg ?? '#ffffff' : 'transparent',
-          fontWeight: a.bold ? 700 : 400
+          fontWeight: a.bold ? 700 : 400,
+          fontStyle: a.italic ? 'italic' : 'normal',
+          textDecorationLine:
+            [a.underline ? 'underline' : '', a.strike ? 'line-through' : '']
+              .filter(Boolean)
+              .join(' ') || undefined
         }}
       >
         {a.text}
@@ -456,13 +461,25 @@ function AnnotEditor({ a, fontSize }: { a: TextAnnot | NoteAnnot; fontSize: numb
     setEditing(null);
   };
 
+  const isText = a.kind === 'text';
   return (
     <textarea
       ref={ref}
       className="annot-editor"
       value={a.text}
       spellCheck={false}
-      style={{ fontSize, lineHeight: LINE_HEIGHT, color: a.kind === 'text' ? a.color : '#111111' }}
+      style={{
+        fontSize,
+        lineHeight: LINE_HEIGHT,
+        color: isText ? a.color : '#111111',
+        fontWeight: isText && a.bold ? 700 : 400,
+        fontStyle: isText && a.italic ? 'italic' : 'normal',
+        textDecorationLine: isText
+          ? [a.underline ? 'underline' : '', a.strike ? 'line-through' : '']
+              .filter(Boolean)
+              .join(' ') || undefined
+          : undefined
+      }}
       onPointerDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
       onChange={(e) => {

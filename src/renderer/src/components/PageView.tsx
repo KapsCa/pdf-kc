@@ -336,7 +336,11 @@ export const PageView = memo(function PageView({ pageIndex, meta }: Props) {
         text: '',
         fontSize: style.fontSize,
         color: style.textColor,
-        useBg: false
+        useBg: false,
+        bold: style.textBold,
+        italic: style.textItalic,
+        underline: style.textUnderline,
+        strike: style.textStrike
       };
       st.addAnnot(annot);
       st.setTool('select');
@@ -384,32 +388,63 @@ export const PageView = memo(function PageView({ pageIndex, meta }: Props) {
               const r = itemRect(it);
               if (pt.y < r.y - 6 || pt.y > r.y + r.h + 6) continue;
               const d = pt.x < r.x ? r.x - pt.x : pt.x > r.x + r.w ? pt.x - (r.x + r.w) : 0;
-              if (d < bestD) { bestD = d; hit = it; }
+              if (d < bestD) {
+                bestD = d;
+                hit = it;
+              }
             }
             if (bestD > 40) hit = undefined;
           }
-          if (!hit) {
+
+          const runs = await listTextRuns(bytes, pageIndex);
+          let best: (typeof runs)[number] | null = null;
+          let bestD = Infinity;
+          if (hit) {
+            const tr = hit.transform as number[];
+            for (const r of runs) {
+              const d = Math.hypot(r.x - tr[4], r.baselineY - tr[5]);
+              if (d < bestD) {
+                bestD = d;
+                best = r;
+              }
+            }
+            if (bestD > 6) best = null;
+          }
+          let readableFromPdf = !!hit;
+          if (!best) {
+            // Fallback for runs pdf.js does not list as text items (e.g. glyphs
+            // outside its text extraction): use the content-stream run geometry.
+            readableFromPdf = false;
+            const containing = runs.find((r) => pointInRect(padded(r.rect, 1.5), pt));
+            if (containing) {
+              best = containing;
+            } else {
+              let nearestD = Infinity;
+              for (const r of runs) {
+                const rx2 = r.rect.x + r.rect.w;
+                const ry2 = r.rect.y + r.rect.h;
+                const dx = pt.x < r.rect.x ? r.rect.x - pt.x : pt.x > rx2 ? pt.x - rx2 : 0;
+                const dy = pt.y < r.rect.y ? r.rect.y - pt.y : pt.y > ry2 ? pt.y - ry2 : 0;
+                const d = Math.hypot(dx, dy);
+                if (d < nearestD) {
+                  nearestD = d;
+                  best = r;
+                }
+              }
+              if (nearestD > 6) best = null;
+            }
+          }
+          if (!best) {
             useStore
               .getState()
               .showToast('No se encontró texto en ese punto. Hacé clic sobre una palabra existente.');
             return;
           }
-          const tr = hit.transform as number[];
-          const fs = hit.height || Math.hypot(tr[2] ?? 0, tr[3] ?? 0) || 12;
-          const runs = await listTextRuns(bytes, pageIndex);
-          let best = null as (typeof runs)[number] | null;
-          let bestD = Infinity;
-          for (const r of runs) {
-            const d = Math.hypot(r.x - tr[4], r.baselineY - tr[5]);
-            if (d < bestD) { bestD = d; best = r; }
-          }
-          if (!best || bestD > 6) {
-            useStore
-              .getState()
-              .showToast('Este texto está dentro de un objeto del PDF que no se puede editar directamente.');
-            return;
-          }
-          const readable = (hit.str ?? '').replace(/\s+/g, ' ').trim();
+          const trHit = hit?.transform as number[] | undefined;
+          const fsHit = hit ? hit.height || Math.hypot(trHit?.[2] ?? 0, trHit?.[3] ?? 0) || 12 : 0;
+          const readable = readableFromPdf
+            ? (hit?.str ?? '').replace(/\s+/g, ' ').trim()
+            : (best.text ?? '').replace(/\s+/g, ' ').trim();
           const cur = useStore.getState();
           cur.select(null);
           cur.setEditingRun({
@@ -417,11 +452,13 @@ export const PageView = memo(function PageView({ pageIndex, meta }: Props) {
             run: {
               index: best.index,
               text: readable || best.text,
-              fontSize: fs,
+              fontSize: readableFromPdf ? fsHit : best.fontSize,
               x: best.x,
               baselineY: best.baselineY,
               width: best.width,
-              rect: itemRect(hit)
+              rect: readableFromPdf && hit ? itemRect(hit) : best.rect,
+              bold: best.bold,
+              italic: best.italic
             }
           });
           cur.setModal('edittext');

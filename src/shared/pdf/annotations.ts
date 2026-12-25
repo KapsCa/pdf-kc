@@ -110,12 +110,16 @@ export const NOTE_WIDTH = 170;
 interface Fonts {
   regular: PDFFont;
   bold: PDFFont;
+  italic: PDFFont;
+  boldItalic: PDFFont;
 }
 
 async function embedFonts(doc: PDFDocument): Promise<Fonts> {
   return {
     regular: await doc.embedFont(StandardFonts.Helvetica),
-    bold: await doc.embedFont(StandardFonts.HelveticaBold)
+    bold: await doc.embedFont(StandardFonts.HelveticaBold),
+    italic: await doc.embedFont(StandardFonts.HelveticaOblique),
+    boldItalic: await doc.embedFont(StandardFonts.HelveticaBoldOblique)
   };
 }
 
@@ -153,7 +157,13 @@ function drawHighlight(page: PDFPage, a: HighlightAnnot): void {
 
 function drawTextBox(page: PDFPage, a: TextAnnot, fonts: Fonts): void {
   const pageH = page.getHeight();
-  const font = a.bold ? fonts.bold : fonts.regular;
+  const font = a.bold && a.italic
+    ? fonts.boldItalic
+    : a.italic
+      ? fonts.italic
+      : a.bold
+        ? fonts.bold
+        : fonts.regular;
   const size = Math.max(4, a.fontSize);
   const pad = 2;
   const lines = wrapText(a.text, font, size, Math.max(10, a.w - pad * 2));
@@ -170,16 +180,37 @@ function drawTextBox(page: PDFPage, a: TextAnnot, fonts: Fonts): void {
     });
   }
   const color = hexToRgb(a.color);
+  const thickness = Math.max(0.6, size * 0.06);
   lines.forEach((line, i) => {
     if (!line) return;
     const baselineTop = a.y + pad + i * lineHeight + size * 0.82;
+    const x = a.x + pad;
     page.drawText(line, {
-      x: a.x + pad,
+      x,
       y: pageH - baselineTop,
       size,
       font,
       color
     });
+    const width = font.widthOfTextAtSize(line, size);
+    if (a.underline) {
+      const y = pageH - (baselineTop + size * 0.14);
+      page.drawLine({
+        start: { x, y },
+        end: { x: x + width, y },
+        thickness,
+        color
+      });
+    }
+    if (a.strike) {
+      const y = pageH - (baselineTop - size * 0.3);
+      page.drawLine({
+        start: { x, y },
+        end: { x: x + width, y },
+        thickness,
+        color
+      });
+    }
   });
 }
 
