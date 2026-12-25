@@ -1,6 +1,6 @@
 {
   "name": "pdf-kc",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PDF-KC — desktop PDF editor for Windows and Linux",
   "main": "./out/main/index.js",
   "author": "PDF-KC",
@@ -50,19 +50,32 @@
     ],
     "win": {
       "target": [
-        "nsis"
-      ]
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
     },
     "linux": {
       "target": [
         "AppImage",
         "deb"
       ],
-      "category": "Office"
+      "category": "Office",
+      "icon": "build/icon.png",
+      "maintainer": "PDF-KC"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PDF-KC",
+      "artifactName": "PDF-KC-Setup-${version}.${ext}"
     }
   }
 }
