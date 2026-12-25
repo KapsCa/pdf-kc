@@ -4,6 +4,17 @@ Desktop PDF editor for Windows and Linux built with Electron, React, pdf.js and 
 
 **No watermark, no trial banner, no account, no "Pro" gate, no telemetry, no network access required.** Every feature in the app is fully usable offline.
 
+## Download and install
+
+Download the latest Windows installer from the [Releases](https://github.com/KapsCa/pdf-kc/releases/latest) page:
+
+- **Windows x64** — `PDF-KC-Setup-1.0.0.exe` (NSIS installer). Installs PDF-KC and creates a **PDF-KC** desktop shortcut and Start menu entry.
+- **Linux** — no prebuilt binaries are published yet; build the AppImage and `.deb` locally with `npm run package:linux`.
+
+The Windows installer is currently unsigned, so Windows SmartScreen may show a warning.
+
+Requirements: Windows 10/11 x64 for the published installer; Node.js 20+ for development and builds.
+
 ## Features
 
 - **Open & view** — dialog, drag & drop, "Open with" (command-line path), recent files, password-protected PDFs; continuous page view, zoom (in/out/fit width/fit page), view rotation, lazy rendering.
@@ -41,6 +52,9 @@ The prepare script copies runtime assets into `src/renderer/public/`:
 
 `pdfjs-dist` is pinned to the 5.4 line because Chromium 140 (Electron 38) does not implement
 `Map.prototype.getOrInsertComputed`, which 5.7 calls unconditionally.
+
+The Linux build is configured in `package.json` (`electron-builder` targets `AppImage` and `deb`).
+Building it from Windows requires WSL, Docker, or a Linux host.
 
 ## Project layout
 

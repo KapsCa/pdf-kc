@@ -1,0 +1,13 @@
+# Normalize line endings for text files and keep binary assets untouched.
+* text=auto
+
+*.exe binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.traineddata binary
+*.zip binary

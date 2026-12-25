@@ -1,0 +1,209 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# .coderabbit.yaml — configuracion de CodeRabbit, el revisor automatico de
+# pull requests.
+#
+# CodeRabbit lee este archivo en la raiz del repo. Solo no hace nada: el
+# CodeRabbit GitHub App tiene que estar instalado en la cuenta y con acceso a
+# este repositorio (ver docs/repository-standards.md).
+#
+# Referencia completa: https://docs.coderabbit.ai/reference/configuration
+# Este archivo valida contra schema v2 (no declara `version`).
+#
+# Regla de convivencia con el resto de la capa de seguridad: CodeRabbit COMENTA,
+# los workflows de seguridad BLOQUEAN. gitleaks, audit y CodeQL fallan el check
+# y frenan el merge; CodeRabbit suma criterio sobre el diff. Por eso
+# `auto_approvals.enabled` queda en false: un repo solo-dev no necesita dos
+# puertas cerradas por el mismo motivo. Si queres que CodeRabbit tambien frene,
+# ponelo en true (es el reemplazo vigente de `request_changes_workflow`, que
+# sigue aceptandose pero ya esta marcado como deprecado en el schema).
+
+language: es
+
+tone_instructions: >-
+  Se directo y tecnico. Nombra el riesgo concreto y el archivo antes de proponer
+  el cambio. No repitas lo que el diff ya dice. Prioriza, en este orden:
+  seguridad, perdida o corrupcion de datos, contratos que otros consumen, y
+  despues legibilidad. Si algo es correcto, decilo en una linea y segui.
+
+reviews:
+  # chill: comentarios de valor sin ahogar el diff. `assertive` genera mas ruido
+  # (util cuando el repo se estabiliza y queres maxima cobertura).
+  profile: chill
+
+  # false = CodeRabbit no veta el merge. Ver la nota del encabezado.
+  auto_approvals:
+    enabled: false
+
+  # Un error de CodeRabbit (no un hallazgo) cuenta como check fallido en vez de
+  # pasar en verde: un chequeo que no corrio nunca cuenta como aprobado.
+  fail_commit_status: true
+
+  high_level_summary: true
+  review_status: true
+  review_info: true
+  # review_details muestra que archivos ignoro y que contexto extra uso: es lo
+  # que permite auditar a CodeRabbit en vez de creerle.
+  review_details: true
+  poem: false
+  in_progress_fortune: false
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_prs: true
+  related_issues: false
+  suggested_labels: true
+  auto_apply_labels: false
+  suggested_reviewers: false
+  auto_assign_reviewers: false
+  enable_prompt_for_ai_agents: true
+  abort_on_close: true
+
+  # Lo que no se revisa: lockfiles, salida de build y binarios. Un diff de
+  # package-lock.json no tiene hallazgos, solo ruido, y CodeRabbit limpio es
+  # CodeRabbit que se lee.
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!**/pubspec.lock"
+    - "!**/Cargo.lock"
+    - "!**/go.sum"
+    - "!**/poetry.lock"
+    - "!**/Gemfile.lock"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/node_modules/**"
+    - "!**/*.min.js"
+    - "!**/*.min.css"
+    - "!**/assets/brand/**"
+
+  path_instructions:
+    - path: ".github/workflows/**"
+      instructions: |
+        - Toda accion debe estar pinneada por SHA completo de 40 caracteres con
+          la version como comentario. Un `@v4` o `@main` es un hallazgo.
+        - Cada workflow declara `permissions:` minimo; `write-all` es un hallazgo.
+        - `pull_request_target` con checkout del head del PR es critico.
+        - Un secreto interpolado con `${{ }}` dentro de un `run:` es un hallazgo
+          (inyeccion de shell): debe ir por `env:`.
+    - path: "**/*.{sh,bash}"
+      instructions: |
+        El script corre en bash. Si no usa `set -euo pipefail`, decilo: el
+        instalador de este repo lo exige en todos los scripts que escribe.
+    - path: "SECURITY.md"
+      instructions: |
+        Debe decir a donde reportar un problema y que NO se abra un issue
+        publico. Si el contacto falta o es un placeholder, es un hallazgo.
+    - path: "**/*.{md}"
+      instructions: |
+        Documentacion en espanol neutro, sin promesas que el codigo no cumple.
+        Una afirmacion sobre cobertura de seguridad que no coincide con los
+        workflows es un hallazgo.
+
+  # Los chequeos previos al merge avisan sin bloquear: el bloqueo lo hacen los
+  # workflows de seguridad.
+  pre_merge_checks:
+    title:
+      mode: warning
+    description:
+      mode: warning
+    issue_assessment:
+      mode: off
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    # Los drafts no se revisan: se revisan cuando estan listos.
+    drafts: false
+    auto_pause_after_reviewed_commits: 10
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+      - "chore(release)"
+
+  # Los finishing touches escriben codigo. Este repo no deja que un bot escriba:
+  # los cambios los propone CodeRabbit como comentario y los aplica una persona.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+
+  # Herramientas de analisis que CodeRabbit corre sobre el diff. Las de
+  # seguridad son las que importan: suman una segunda opinion al gitleaks y al
+  # audit del CI, sobre el diff del PR y no sobre el repo entero.
+  tools:
+    # --- secretos ---
+    gitleaks:
+      enabled: true
+    trufflehog:
+      enabled: true
+    # --- vulnerabilidades en dependencias e imagenes ---
+    osvScanner:
+      enabled: true
+    trivy:
+      enabled: true
+    # --- infraestructura como codigo ---
+    checkov:
+      enabled: true
+    tflint:
+      enabled: true
+    # --- la propia cadena de CI ---
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    # --- estatico por lenguaje ---
+    semgrep:
+      enabled: true
+    opengrep:
+      enabled: true
+    hadolint:
+      enabled: true
+    shellcheck:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: true
+    dotenvLint:
+      enabled: true
+    checkmake:
+      enabled: true
+    psscriptanalyzer:
+      enabled: true
+    # --- datos personales en el diff ---
+    presidio:
+      enabled: true
+    # --- integraciones ---
+    github-checks:
+      enabled: true
+    languagetool:
+      enabled: true
+
+chat:
+  auto_reply: true
+  art: false
+
+# Base de conocimiento: que CodeRabbit aprende y de donde saca contexto.
+# `local` deja el aprendizaje dentro del repo, sin compartirlo entre proyectos.
+knowledge_base:
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "docs/repository-standards.md"
+      - "CONTRIBUTING.md"
