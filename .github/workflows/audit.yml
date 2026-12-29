@@ -53,7 +53,9 @@ jobs:
 
       - name: Audit Node dependencies
         if: steps.stacks.outputs.node == 'true'
-        run: npm audit --audit-level=high
+        # Production/runtime dependencies only: dev-tooling (electron-builder chain)
+        # advisories stay visible in Dependabot and are not shipped in the app.
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Set up Go
         if: steps.stacks.outputs.go == 'true'
